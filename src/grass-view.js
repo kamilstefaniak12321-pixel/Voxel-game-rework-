@@ -5,7 +5,7 @@ import {
 import tuftAtlas from '../assets/grass-tuft.png';
 import { GRASS_VARIANTS } from './grass-tuft-variants.js';
 import { grassInChunk } from './grass-placement.js';
-import { CHUNK_SIZE } from './world.js';
+import { BLOCK, CHUNK_SIZE } from './world.js';
 
 const ATLAS_TILES = 3;
 
@@ -63,7 +63,10 @@ export async function makeGrassBatchFactory() {
 
   // Local to the ground mesh so an entire chunk can be culled or unloaded together.
   return (world, chunk, groundY) => {
-    const tufts = grassInChunk(chunk.cx, chunk.cz);
+    let tufts = grassInChunk(chunk.cx, chunk.cz);
+    if (chunk.revision > 0) {
+      tufts = tufts.filter(({ x, z }) => world.blockAt(x, -1, z) === BLOCK.GRASS);
+    }
     if (!tufts.length) return null;
     const mesh = new InstancedMesh(geometry, material, tufts.length);
     mesh.name = 'Trawa łąkowa';

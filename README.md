@@ -16,8 +16,8 @@ Instalatory są w [wydaniach gry](https://github.com/kamilstefaniak12321-pixel/V
 
 | Platforma | Instalacja | Sterowanie |
 | --- | --- | --- |
-| Windows 10/11 x64 | Uruchom plik `Windows-x64-Setup.exe` z numerem wersji w nazwie. Gra pojawi się w menu Start. | WASD lub strzałki poruszają postacią, mysz obraca widok, spacja pozwala skoczyć, Esc otwiera pauzę. |
-| Android 8 lub nowszy | Otwórz plik `Android.apk` z numerem wersji w nazwie. Gra korzysta z systemowego WebView z obsługą WebGL 2. | Trzymaj telefon poziomo. Lewy joystick służy do chodzenia, przeciąganie prawym kciukiem obraca widok, a przycisk ↑ służy do skoku. Możesz używać ich jednocześnie. |
+| Windows 10/11 x64 | Uruchom plik `Windows-x64-Setup.exe` z numerem wersji w nazwie. Gra pojawi się w menu Start. | WASD lub strzałki poruszają postacią, mysz obraca widok, spacja pozwala skoczyć, Esc otwiera pauzę. Przytrzymaj LPM, żeby zniszczyć blok pod celownikiem. |
+| Android 8 lub nowszy | Otwórz plik `Android.apk` z numerem wersji w nazwie. Gra korzysta z systemowego WebView z obsługą WebGL 2. | Trzymaj telefon poziomo. Joystick służy do chodzenia, przycisk ↑ do skoku. Przesuwaj palcem po świecie, aby obracać widok. Przytrzymaj palec nieruchomo na bloku, aby kopać, lub użyj przycisku niszczenia, aby kopać na wprost. |
 
 APK ma podpis testowy. Aktualizację w miejscu można zainstalować, jeśli obie wersje mają ten sam klucz. Instalator Windows instaluje grę dla bieżącego użytkownika i zawiera deinstalator.
 

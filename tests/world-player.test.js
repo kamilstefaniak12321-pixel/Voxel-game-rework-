@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BLOCK, CHUNK_SIZE, FlatWorld } from '../src/world.js';
+import { BLOCK, CHUNK_SIZE, DEPTH, FlatWorld } from '../src/world.js';
 import { look, movePlayer, spawnPlayer, STEP, WALK_SPEED } from '../src/player.js';
 
 test('columns contain twelve stone, three dirt and one grass block on both sides of zero', () => {
@@ -93,4 +93,82 @@ test('changing radius at rest updates the same world and preserves overlapping c
     world.update(-1, 23);
     assert.equal(world.revision, revision + 1);
   }
+});
+
+test('removed blocks survive unloading and invalidate only affected chunk meshes', () => {
+  const w = new FlatWorld(1);
+  w.update(0, 0);
+  const oldRevision = w.revision;
+  assert.equal(w.removeBlock(-1, -3, 0), true);
+  assert.equal(w.revision, oldRevision + 1);
+  assert.equal(w.blockAt(-0.2, -2.9, 0.3), BLOCK.AIR);
+  assert.equal(w.blockAt(-1, -2, 0), BLOCK.DIRT);
+  assert.equal(w.surfaceAt(-1, 0), 0);
+  for (const key of ['-1,0', '0,0', '-1,-1']) assert.equal(w.chunks.get(key).revision, w.revision);
+  assert.equal(w.chunks.get('0,-1').revision, 0);
+  assert.equal(w.removeBlock(-1, -3, 0), false);
+  assert.equal(w.revision, oldRevision + 1);
+  w.update(100, 100);
+  assert.equal(w.blockAt(-1, -3, 0), BLOCK.AIR);
+  assert.equal(w.removeBlock(-1, -1, 0), true);
+  assert.equal(w.surfaceAt(-1, 0), -1);
+  assert.deepEqual([...w.removedIndices(-1, 0)], [13 * 256 + 15, 15 * 256 + 15]);
+  w.update(0, 0);
+  assert.equal(w.blockAt(-1, -3, 0), BLOCK.AIR);
+  assert.equal(w.blockAt(-1, -1, 0), BLOCK.AIR);
+  assert(w.chunks.get('0,0').revision > 0);
+});
+
+test('the final stone layer supports a player at the bottom of a shaft', () => {
+  const world = new FlatWorld(0);
+  const p = spawnPlayer(world);
+  for (let y = -1; y > -DEPTH; y--) assert(world.removeBlock(0, y, 0));
+  for (const y of [-DEPTH, -DEPTH - 1, 0, 1]) {
+    assert.equal(world.canBreakBlock(0, y, 0), false);
+    assert.equal(world.removeBlock(0, y, 0), false);
+  }
+  // Pressing jump on the same tick as removing the supporting block cannot push off air.
+  for (let i = 0; i < 180; i++) movePlayer(world, p, 0, 0, i === 0, STEP);
+  assert.equal(p.y, 1 - DEPTH);
+  assert(p.grounded);
+});
+
+test('player can jump from a one-block pit but must stay behind a two-block wall', () => {
+  const world = new FlatWorld(0);
+  assert(world.removeBlock(0, -1, 0));
+  const p = spawnPlayer(world);
+  p.yaw = 0;
+  const walk = (n, jump = false) => {
+    for (let i = 0; i < n; i++) movePlayer(world, p, 1, 0, jump && i === 0, STEP);
+  };
+  walk(60);
+  assert.equal(p.y, -1);
+  assert.equal(p.x, 0.7);
+  walk(80, true);
+  assert(p.x > 3 && p.y === 0 && p.grounded);
+  world.removeBlock(0, -2, 0);
+  Object.assign(p, spawnPlayer(world), { yaw: 0 });
+  walk(80, true);
+  assert.equal(p.y, -2);
+  assert.equal(p.x, 0.7);
+});
+
+test('a tunnel ceiling stops an upward jump and the intact roof remains overhead', () => {
+  const w = new FlatWorld(0);
+  for (let y = -1; y >= -3; y--) w.removeBlock(0, y, 0);
+  w.removeBlock(1, -2, 0);
+  w.removeBlock(1, -3, 0);
+  const p = spawnPlayer(w);
+  p.yaw = 0;
+  for (let i = 0; i < 15; i++) movePlayer(w, p, 1, 0, false, STEP);
+  assert(p.x > 1.3);
+  assert.equal(p.y, -3);
+  let peak = p.y;
+  for (let i = 0; i < 90; i++) {
+    movePlayer(w, p, 0, 0, i === 0, STEP);
+    peak = Math.max(peak, p.y);
+  }
+  assert(Math.abs(peak - (-2.8)) < 1e-8);
+  assert.equal(p.y, -3);
+  assert(p.grounded);
 });

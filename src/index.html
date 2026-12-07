@@ -15,8 +15,8 @@
     <div class="intro">
       <img class="mark" alt="" src="@@ICON@@" width="64" height="64">
       <h1 id="title">Various Roots</h1>
-      <p class="controls desktop-help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ruch <i>·</i> mysz rozglądanie <i>·</i> <kbd>Spacja</kbd> skok <i>·</i> <kbd>Esc</kbd> pauza</p>
-      <p class="controls touch-help">Lewy joystick porusza postacią. Przesuń palcem po prawej stronie, żeby się rozejrzeć.</p>
+      <p class="controls desktop-help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ruch <i>·</i> mysz rozglądanie <i>·</i> przytrzymaj <kbd>LPM</kbd>, żeby kopać <i>·</i> <kbd>Spacja</kbd> skok <i>·</i> <kbd>Esc</kbd> pauza</p>
+      <p class="controls touch-help">Joystick służy do chodzenia. Przeciągnij palcem, żeby się rozejrzeć. Przytrzymaj palec na bloku, żeby go zniszczyć. Przycisk „Kop” kopie na wprost.</p>
       <button id="start" type="button" disabled><span id="action">Ładowanie…</span><span class="go" aria-hidden="true">→</span></button>
       <button id="open-settings" class="secondary" type="button" disabled>Ustawienia</button>
       <div id="updates"><span>Wersja <span id="installed-version">@@VERSION@@</span></span>
@@ -38,9 +38,11 @@
     </section>
   </main>
   <div id="aim" aria-hidden="true"></div>
+  <div id="mining-ring" aria-hidden="true" hidden></div>
   <div id="touch-controls">
     <button id="pause" type="button" aria-label="Pauza"><span class="pause-icon" aria-hidden="true"></span></button>
     <div id="stick" role="group" aria-label="Joystick ruchu"><span id="knob"></span></div>
+    <button id="mine" type="button" aria-label="Kop na wprost">Kop</button>
     <button id="jump" type="button" aria-label="Skok"><span aria-hidden="true">↑</span></button>
   </div>
   <!-- GAME -->
